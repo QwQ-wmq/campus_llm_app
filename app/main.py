@@ -32,6 +32,7 @@ app = FastAPI(title="Campus Rec & Moderation")
 app.mount("/static", StaticFiles(directory=os.path.join(BASE, "app", "static")), name="static")
 ENGINE = {"rec": None, "llm": llm_client.LLMClient(), "cache": {}, "audit": [],
           "cache_hits": 0, "cache_misses": 0, "recommend_ms_total": 0.0}
+START_TS = time.time()  # 进程启动时间, 用于 /api/health 的 uptime_sec
 
 
 @app.on_event("startup")
@@ -145,6 +146,13 @@ def stats():
             "cache_hits": hits, "cache_misses": misses,
             "cache_hit_rate": round(hits / calls, 4) if calls else 0.0,
             "avg_recommend_ms": round(ENGINE["recommend_ms_total"] / calls, 4) if calls else 0.0}
+
+
+@app.get("/api/health")
+def health():
+    return {"status": "ok", "llm_backend": ENGINE["llm"].backend,
+            "cache_size": len(ENGINE["cache"]),
+            "uptime_sec": round(time.time() - START_TS, 3)}
 
 
 if __name__ == "__main__":
