@@ -1,0 +1,18 @@
+# 开发与测试环境依赖说明
+#
+# 核心运行依赖见 requirements.txt, 版本已锁定为:
+#   numpy==2.5.5 / fastapi==0.169.0 / uvicorn==0.58.0
+#
+# 本仓库 tests/ 下的全部测试仅使用 Python 标准库 unittest 与 requests(用于接口测试),
+# 不需要 pytest / httpx:
+#   python -m unittest discover -s tests -v
+#
+# 以下工具为可选项, 不强制安装:
+#   pytest  —— 仅在想获得更丰富的测试报告/插件生态时使用, 不安装也能跑通全部测试
+#   httpx   —— 仅在使用 fastapi.testclient.TestClient 时才需要, 本项目接口测试走真实子进程 + requests
+#
+# 需要可选工具时手动安装: pip install pytest httpx
+#
+# 接口测试(tests/test_api.py)通过真实 HTTP 请求访问子进程启动的服务, 需要 requests(当前环境已装 2.34.2)
+requests>=2.31
+-r requirements.txt
