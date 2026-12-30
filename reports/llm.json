@@ -6,6 +6,9 @@
   "accuracy": 0.75,
   "macro_f1": 0.7549,
   "evidence_in_text": "123/200",
+  "evidence_keyword_coverage": "123/123",
+  "evidence_keyword_coverage_rate": 1.0,
+  "degraded_rate": 0.0,
   "labels": [
     "abuse",
     "ad",

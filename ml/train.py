@@ -161,6 +161,14 @@ def run_llm(d):
     mt = metrics(y, p)
     ev_ok = sum(1 for t, r in zip(texts, preds)
                 if r["evidence"] and r["evidence"] in t["text"])
+    non_normal = [(t, r) for t, r in zip(texts, preds) if r["label"] != "normal"]
+    kw_ok = sum(1 for t, r in non_normal
+                if r["evidence"] and r["evidence"] in t["text"]
+                and any(k in r["evidence"]
+                        for k in llm_client.LABEL_KEYWORDS.get(r["label"], ())))
+    kw_cov = round(kw_ok / len(non_normal), 4) if non_normal else 0.0
+    degraded_rate = round(sum(1 for r in preds if r.get("degraded")) / len(preds), 4) \
+        if preds else 0.0
     labels = sorted(set(y.tolist()) | set(p.tolist()))
     cm = [[int(((y == a) & (p == b)).sum()) for b in labels] for a in labels]
     per_class = {}
@@ -180,6 +188,9 @@ def run_llm(d):
            "n_samples": len(texts), "sampling": "stratified seed=7, 50/class",
            **mt,
            "evidence_in_text": f"{ev_ok}/{len(texts)}",
+           "evidence_keyword_coverage": f"{kw_ok}/{len(non_normal)}",
+           "evidence_keyword_coverage_rate": kw_cov,
+           "degraded_rate": degraded_rate,
            "labels": labels, "confusion_matrix": cm, "per_class": per_class,
            "sec": round(time.time() - t0, 1)}
     _dump("llm", out)
@@ -188,6 +199,8 @@ def run_llm(d):
           f"- 抽样: 固定随机种子 seed=7 分层抽样, 每类 50 条, 共 {len(texts)} 条",
           f"- Accuracy: {mt['accuracy']}, Macro-F1: {mt['macro_f1']}",
           f"- 证据片段可在原文中回溯: {ev_ok}/{len(texts)}",
+          f"- 命中词覆盖率(预测非 normal 样本): {kw_ok}/{len(non_normal)} ({kw_cov})",
+          f"- 降级率: {degraded_rate}",
           "", "## 混淆矩阵(行=真实, 列=预测)", "",
           "| 真实 \\ 预测 | " + " | ".join(labels) + " |",
           "|---|" + "---|" * len(labels)]
