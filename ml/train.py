@@ -139,9 +139,21 @@ def run_recommend(d, epochs=40):
                       for k, v in out.items()])
 
 
+def _stratified_sample(texts, per_class=50, seed=7):
+    """按标签分层抽样, 每类取 per_class 条, 固定随机种子保证可复现。"""
+    rng = np.random.default_rng(seed)
+    picked = []
+    for lb in sorted({t["label"] for t in texts}):
+        pool = [t for t in texts if t["label"] == lb]
+        k = min(per_class, len(pool))
+        idx = np.sort(rng.choice(len(pool), size=k, replace=False))
+        picked.extend(pool[i] for i in idx)
+    return picked
+
+
 def run_llm(d):
     cli = llm_client.LLMClient()
-    texts = d["texts"][:200]
+    texts = _stratified_sample(d["texts"], per_class=50, seed=7)
     t0 = time.time()
     preds = [cli.moderate(t["text"]) for t in texts]
     y = np.array([t["label"] for t in texts])
@@ -149,15 +161,46 @@ def run_llm(d):
     mt = metrics(y, p)
     ev_ok = sum(1 for t, r in zip(texts, preds)
                 if r["evidence"] and r["evidence"] in t["text"])
-    out = {"backend": cli.backend, "model": cli.model, **mt,
+    labels = sorted(set(y.tolist()) | set(p.tolist()))
+    cm = [[int(((y == a) & (p == b)).sum()) for b in labels] for a in labels]
+    per_class = {}
+    for c in labels:
+        tp = int(((y == c) & (p == c)).sum())
+        fp = int(((y != c) & (p == c)).sum())
+        fn = int(((y == c) & (p != c)).sum())
+        precision = tp / (tp + fp) if (tp + fp) else 0.0
+        recall = tp / (tp + fn) if (tp + fn) else 0.0
+        f1 = (2 * precision * recall / (precision + recall)
+              if (precision + recall) else 0.0)
+        per_class[c] = {"precision": round(precision, 4),
+                        "recall": round(recall, 4),
+                        "f1": round(f1, 4),
+                        "support": int((y == c).sum())}
+    out = {"backend": cli.backend, "model": cli.model,
+           "n_samples": len(texts), "sampling": "stratified seed=7, 50/class",
+           **mt,
            "evidence_in_text": f"{ev_ok}/{len(texts)}",
+           "labels": labels, "confusion_matrix": cm, "per_class": per_class,
            "sec": round(time.time() - t0, 1)}
     _dump("llm", out)
-    _md("llm", ["# 大模型审核模块基线", "",
-                f"- 后端: {cli.backend} / 模型: {cli.model}",
-                f"- Accuracy: {mt['accuracy']}, Macro-F1: {mt['macro_f1']}",
-                f"- 证据片段可在原文中回溯: {ev_ok}/{len(texts)}",
-                f"- 200 条耗时: {out['sec']}s"])
+    md = ["# 大模型审核模块基线", "",
+          f"- 后端: {cli.backend} / 模型: {cli.model}",
+          f"- 抽样: 固定随机种子 seed=7 分层抽样, 每类 50 条, 共 {len(texts)} 条",
+          f"- Accuracy: {mt['accuracy']}, Macro-F1: {mt['macro_f1']}",
+          f"- 证据片段可在原文中回溯: {ev_ok}/{len(texts)}",
+          "", "## 混淆矩阵(行=真实, 列=预测)", "",
+          "| 真实 \\ 预测 | " + " | ".join(labels) + " |",
+          "|---|" + "---|" * len(labels)]
+    for lb, row in zip(labels, cm):
+        md.append(f"| {lb} | " + " | ".join(str(v) for v in row) + " |")
+    md += ["", "## 每类指标", "",
+           "| 类别 | Precision | Recall | F1 | Support |",
+           "|---|---|---|---|---|"]
+    for c in labels:
+        r = per_class[c]
+        md.append(f"| {c} | {r['precision']} | {r['recall']} | {r['f1']} | {r['support']} |")
+    md.append(f"\n- {len(texts)} 条耗时: {out['sec']}s")
+    _md("llm", md)
 
 
 def main():
