@@ -57,12 +57,30 @@ def login(body: dict):
 @app.post("/api/publish")
 def publish(body: dict):
     """发布内容: 先过审核, 通过后才进入推荐池。"""
+    global R, N_I
     text = (body.get("text") or "").strip()
     if len(text) < 4:
         raise HTTPException(400, "text too short")
     res = ENGINE["llm"].moderate(text)
     ENGINE["audit"].append({"text": text, **res})
-    return {"audit": res, "published": res["label"] == "normal"}
+    item_id = None
+    if res["label"] == "normal":
+        item_id = f"i{len(DATA['items']) + 1:04d}"
+        DATA["items"].append({
+            "item_id": item_id,
+            "title": text[:20],
+            "category": "动态",
+            "owner_id": body.get("user_id") or "u0000",
+            "created_ts": str(int(time.time())),
+        })
+        R = np.hstack([R, np.zeros((R.shape[0], 1), dtype=np.float32)])
+        N_I += 1
+        ENGINE["rec"] = RC.ItemKNN(topk=30).fit(R)
+        ENGINE["cache"].clear()
+    out = {"audit": res, "published": res["label"] == "normal"}
+    if item_id is not None:
+        out["item_id"] = item_id
+    return out
 
 
 @app.get("/api/recommend")
