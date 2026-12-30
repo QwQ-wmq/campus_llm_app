@@ -75,6 +75,16 @@ th{color:var(--dim);font-weight:600}
 
   <section>
     <h2>审核记录</h2>
+    <div class="row" style="margin-bottom:10px">
+      <select id="auditLabel" onchange="logs()" style="flex:0 1 180px">
+        <option value="">全部标签</option>
+        <option value="normal">normal</option>
+        <option value="ad">ad</option>
+        <option value="abuse">abuse</option>
+        <option value="privacy">privacy</option>
+      </select>
+      <span class="muted" id="auditStats">统计加载中</span>
+    </div>
     <table><thead><tr><th>内容</th><th>标签</th><th>置信度</th><th>证据</th></tr></thead>
     <tbody id="logs"></tbody></table>
   </section>
@@ -134,12 +144,27 @@ async function rec(){
     $('#recs').innerHTML=`<div class="muted err">推荐加载失败：${errText(e)}</div>`;
   }
 }
+const LABELS=['normal','ad','abuse','privacy'];
+function renderLogs(l){
+  $('#logs').innerHTML=l.slice().reverse().map(x=>`<tr><td>${x.text.slice(0,26)}</td><td><span class="tag ${x.label}">${x.label}</span></td><td>${x.confidence}</td><td class="muted">${x.evidence}</td></tr>`).join('')||'<tr><td colspan="4" class="muted">暂无审核记录</td></tr>';
+}
 async function logs(){
+  const label=$('#auditLabel')?$('#auditLabel').value:'';
   try{
-    const l=await api('/api/audit?limit=15');
-    $('#logs').innerHTML=l.slice().reverse().map(x=>`<tr><td>${x.text.slice(0,26)}</td><td><span class="tag ${x.label}">${x.label}</span></td><td>${x.confidence}</td><td class="muted">${x.evidence}</td></tr>`).join('')||'<tr><td colspan="4" class="muted">暂无审核记录</td></tr>';
+    const l=await api(`/api/audit?limit=15${label?`&label=${encodeURIComponent(label)}`:''}`);
+    renderLogs(l);
   }catch(e){
     $('#logs').innerHTML=`<tr><td colspan="4" class="muted err">审核记录加载失败：${errText(e)}</td></tr>`;
+  }
+  try{
+    const all=await api('/api/audit?limit=1000');
+    const cnt={};LABELS.forEach(x=>cnt[x]=0);
+    all.forEach(x=>{cnt[x.label]=(cnt[x.label]||0)+1;});
+    $('#auditStats').className='muted';
+    $('#auditStats').textContent=`共 ${all.length} 条 · `+LABELS.map(x=>`${x} ${cnt[x]}`).join(' · ');
+  }catch(e){
+    $('#auditStats').textContent='分布统计加载失败：'+errText(e);
+    $('#auditStats').className='muted err';
   }
 }
 stats();logs();setInterval(stats,15000);

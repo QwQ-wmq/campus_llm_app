@@ -128,8 +128,11 @@ def recommend(user_id: str, k: int = 10):
 
 
 @app.get("/api/audit")
-def audit(limit: int = 20):
-    return ENGINE["audit"][-limit:]
+def audit(limit: int = 20, label: str = ""):
+    rows = ENGINE["audit"]
+    if label:
+        rows = [r for r in rows if r.get("label") == label]
+    return rows[-limit:]
 
 
 @app.get("/api/stats")
