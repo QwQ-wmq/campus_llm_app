@@ -78,13 +78,25 @@ def recommend(user_id: str, k: int = 10):
     # 过滤掉该用户已经交互过的内容, 只保留未读候选
     cand = [j for j in np.argsort(S[i])[::-1] if R[i, j] == 0][:k]
     items = {it["item_id"]: it for it in DATA["items"]}
+    sim = ENGINE["rec"].S_
+    seen = np.where(R[i] > 0)[0]
     out = []
     for j in cand:
         it = items[f"i{j + 1:04d}"]
-        reason = f"与你关注方向相近的《{it['category']}》内容"
+        if len(seen):
+            top = seen[np.argsort(sim[j, seen])[::-1][:2]]
+            top = [t for t in top if sim[j, t] > 0] or [seen[0]]
+            titles = [items[f"i{t + 1:04d}"]["title"] for t in top]
+            basis = {"type": "similar_interacted", "items": [f"i{t + 1:04d}" for t in top],
+                     "titles": titles, "similarity": [round(float(sim[j, t]), 4) for t in top]}
+            reason = f"你读过《{titles[0]}》等 {len(seen)} 篇内容，本内容与其中 {len(top)} 篇相似"
+        else:
+            basis = {"type": "cold_start_fallback", "items": [], "titles": [], "similarity": []}
+            reason = f"暂无历史交互，按热门与《{it['category']}》类别推荐"
         out.append({"item_id": it["item_id"], "title": it["title"],
                     "category": it["category"], "score": round(float(S[i, j]), 4),
-                    "reason": ENGINE["llm"].explain(user_id, it["title"], reason)})
+                    "reason": ENGINE["llm"].explain(user_id, it["title"], reason),
+                    "basis": basis})
     ENGINE["cache"][ck] = out
     return JSONResponse(out)
 
