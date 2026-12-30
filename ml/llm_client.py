@@ -27,6 +27,12 @@ PROFILES = {
 
 EVIDENCE_PAT = re.compile(r"[\u4e00-\u9fa5]{2,8}(?:资料|答案|微信|论文|宿舍|身份证|手机号|住址)")
 
+LABEL_KEYWORDS = {
+    "ad": ("微信", "代写", "刷单", "返利", "代理", "资料", "答案", "私聊", "免费领"),
+    "abuse": ("脑子", "笑死", "滚", "丢人", "配", "没上过学"),
+    "privacy": ("身份证", "手机号", "住址", "钥匙", "宿舍"),
+}
+
 
 def _post_json(url, payload, api_key, timeout=30):
     req = urllib.request.Request(
@@ -42,9 +48,18 @@ def extract_evidence(text, label):
 
     审核结果必须可回溯: 返回的片段要真的出现在原文里, 且尽量覆盖命中词。
     """
-    if label == "normal":
+    if label == "normal" or not text:
         return ""
-    # 抽证据: 命中关键词所在的连续片段
+    hits = [k for k in LABEL_KEYWORDS.get(label, ()) if k in text]
+    if hits:
+        kw = max(hits, key=len)
+        pos = text.index(kw)
+        start = max(0, pos - 6)
+        end = min(len(text), pos + len(kw) + 6)
+        return text[start:end]
+    m = EVIDENCE_PAT.search(text)
+    if m:
+        return m.group(0)
     return text[:12]
 
 
