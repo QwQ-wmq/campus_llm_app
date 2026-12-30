@@ -1,7 +1,7 @@
 """数据加载与切分。所有算法只依赖 numpy，便于学生逐行读懂。"""
 import csv
 import os
-from collections import defaultdict
+from collections import Counter, defaultdict
 
 import numpy as np
 
@@ -39,14 +39,24 @@ def train_test_split(rows, test_ratio=0.2, seed=42):
     return [rows[i] for i in idx[:cut]], [rows[i] for i in idx[cut:]]
 
 
-def build_text_matrix(texts):
-    """词袋 + 二元特征, 返回 X, y, vocab。"""
-    vocab = {w: i for i, w in enumerate(
-        sorted({c for t in texts for c in t["text"]}))}
+def build_text_matrix(texts, min_bigram=2):
+    """词袋(单字) + 二元特征(相邻字 bigram, 出现次数 >= min_bigram), 返回 X, y, vocab, labels。"""
+    unigrams = sorted({c for t in texts for c in t["text"]})
+    bi_count = Counter()
+    for t in texts:
+        s = t["text"]
+        bi_count.update(s[i:i + 2] for i in range(len(s) - 1))
+    bigrams = sorted(w for w, c in bi_count.items() if c >= min_bigram)
+    vocab = {w: i for i, w in enumerate(unigrams + bigrams)}
     X = np.zeros((len(texts), len(vocab)), dtype=np.float32)
     for i, t in enumerate(texts):
-        for c in t["text"]:
+        s = t["text"]
+        for c in s:
             X[i, vocab[c]] += 1.0
+        for j in range(len(s) - 1):
+            idx = vocab.get(s[j:j + 2])
+            if idx is not None:
+                X[i, idx] += 1.0
     labels = sorted({t["label"] for t in texts})
     y = np.array([labels.index(t["label"]) for t in texts])
     return X, y, vocab, labels
