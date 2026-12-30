@@ -18,6 +18,7 @@ import urllib.error
 import urllib.request
 
 PROFILES = {
+    "mock": ("http://127.0.0.1:0/v1", "rule-based-mock"),
     "dashscope": ("https://dashscope.aliyuncs.com/compatible-mode/v1", "qwen2.5-7b-instruct"),
     "deepseek": ("https://api.deepseek.com/v1", "deepseek-chat"),
     "zhipu": ("https://open.bigmodel.cn/api/paas/v4", "glm-4-9b-chat"),
@@ -71,6 +72,7 @@ class LLMClient:
         self.model = model or os.getenv("LLM_MODEL") or default_model
         self.api_key = api_key or os.getenv("LLM_API_KEY", "EMPTY")
         self.calls = 0
+        self.degraded_calls = 0
 
     # ---------- 低层 ----------
     def chat(self, messages, temperature=0.2, max_tokens=512):
@@ -84,6 +86,7 @@ class LLMClient:
             return data["choices"][0]["message"]["content"]
         except (urllib.error.URLError, TimeoutError, KeyError, ValueError):
             # 线上模型不可用时自动降级, 保证课堂演示不中断
+            self.degraded_calls += 1
             return self._mock(messages)
 
     def _mock(self, messages):
@@ -101,19 +104,47 @@ class LLMClient:
                            if EVIDENCE_PAT.search(text) else text[:8]})
 
     # ---------- 业务方法 ----------
-    def moderate(self, text):
-        """输出严格 JSON: label / confidence / evidence。"""
-        raw = self.chat([
+    @staticmethod
+    def _extract_json(raw):
+        """从模型输出中提取 JSON 对象, 兼容 ```json 代码块包裹。"""
+        s = (raw or "").strip()
+        if s.startswith("```"):
+            s = re.sub(r"^```(?:json)?\s*|\s*```$", "", s, flags=re.S)
+        a, b = s.find("{"), s.rfind("}")
+        if a == -1 or b <= a:
+            raise ValueError("no json object")
+        return json.loads(s[a:b + 1])
+
+    def moderate(self, text, retries=2):
+        """输出严格 JSON: label / confidence / evidence。
+
+        解析失败重试 retries 次; 仍失败或模型不可用时走离线规则降级, 并标记 degraded。
+        """
+        msgs = [
             {"role": "system", "content": "你是校园社群内容审核员, 只输出 JSON, "
                                           "字段为 label(normal/ad/abuse/privacy), "
                                           "confidence(0-1), evidence(原文片段)。"},
             {"role": "user", "content": text},
-        ])
-        try:
-            obj = json.loads(raw[raw.index("{"): raw.rindex("}") + 1])
-        except (ValueError, json.JSONDecodeError):
-            obj = {"label": "normal", "confidence": 0.0, "evidence": ""}
-        obj["evidence"] = extract_evidence(text, obj.get("label", "normal"))
+        ]
+        before = self.degraded_calls
+        for _ in range(retries + 1):
+            raw = self.chat(msgs)
+            try:
+                obj = self._extract_json(raw)
+                label = str(obj.get("label", "")).lower()
+                if label not in ("normal", "ad", "abuse", "privacy"):
+                    raise ValueError(f"invalid label: {label}")
+                obj["label"] = label
+                obj["confidence"] = float(obj.get("confidence", 0.0))
+            except (ValueError, TypeError, json.JSONDecodeError):
+                continue
+            obj["evidence"] = extract_evidence(text, obj["label"])
+            obj["degraded"] = self.degraded_calls > before
+            return obj
+        obj = self._extract_json(self._mock(msgs))
+        obj["label"] = str(obj.get("label", "normal")).lower()
+        obj["evidence"] = extract_evidence(text, obj["label"])
+        obj["degraded"] = True
         return obj
 
     def explain(self, user_id, item_title, reason):

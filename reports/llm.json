@@ -1,6 +1,6 @@
 {
   "backend": "mock",
-  "model": "Qwen2.5-7B-Instruct",
+  "model": "rule-based-mock",
   "accuracy": 0.825,
   "macro_f1": 0.8091,
   "evidence_in_text": "96/200",
