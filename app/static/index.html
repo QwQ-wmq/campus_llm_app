@@ -31,6 +31,12 @@ th{color:var(--dim);font-weight:600}
 .tag.ad{color:var(--warn);border-color:var(--warn)}
 .tag.abuse,.tag.privacy{color:var(--bad);border-color:var(--bad)}
 .muted{color:var(--dim);font-size:13px}
+.err{color:var(--bad)}
+.ok{color:var(--ok)}
+#who.err,#who.ok{font-weight:600}
+.audit{margin-top:10px;padding:9px 11px;border-radius:8px;border:1px solid var(--line);font-size:13px}
+.audit.ok{color:var(--ok);border-color:var(--ok);background:rgba(62,207,142,.08)}
+.audit.bad{color:var(--bad);border-color:var(--bad);background:rgba(242,85,90,.08)}
 </style>
 </head>
 <body>
@@ -75,12 +81,67 @@ th{color:var(--dim);font-weight:600}
 </main>
 <script>
 const $=s=>document.querySelector(s);
-async function api(u,o){const r=await fetch(u,o);if(!r.ok)throw new Error((await r.json()).detail||r.status);return r.json();}
-async function stats(){const s=await api('/api/stats');$('#stat').textContent=`${s.users} 用户 · ${s.items} 内容 · ${s.interactions} 交互 · ${s.llm_model}`;}
-async function login(){const uid=$('#uid').value.trim();try{const r=await api('/api/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({user_id:uid})});$('#who').textContent='当前：'+r.name;rec();}catch(e){alert(e.message);}}
-async function publish(){const t=$('#txt').value.trim();if(!t)return;try{const r=await api('/api/publish',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text:t})});$('#auditBox').innerHTML=`审核结果 <span class="tag ${r.audit.label}">${r.audit.label}</span> 置信度 ${r.audit.confidence}${r.audit.degraded?' · 降级规则':''} · 证据「${r.audit.evidence||'无'}」 · ${r.published?'已发布':'已拦截'}`;$('#txt').value='';logs();}catch(e){alert(e.message);}}
-async function rec(){const uid=$('#uid').value.trim(),k=$('#k').value;try{const list=await api(`/api/recommend?user_id=${uid}&k=${k}`);$('#recs').innerHTML=list.length?list.map(x=>{const b=x.basis&&x.basis.titles&&x.basis.titles.length?`<div class="m">依据：${x.basis.titles.map((t,i)=>`${t}（相似度 ${x.basis.similarity[i]}）`).join('、')}</div>`:'';return `<div class="card"><div class="t">${x.title}</div><div class="m">${x.category} · 分数 ${x.score}</div><div class="r">${x.reason}${b}</div></div>`}).join(''):'<div class="muted">暂无推荐</div>';}catch(e){$('#recs').innerHTML=`<div class="muted">${e.message}</div>`;}}
-async function logs(){const l=await api('/api/audit?limit=15');$('#logs').innerHTML=l.slice().reverse().map(x=>`<tr><td>${x.text.slice(0,26)}</td><td><span class="tag ${x.label}">${x.label}</span></td><td>${x.confidence}</td><td class="muted">${x.evidence}</td></tr>`).join('');}
+async function api(u,o){const r=await fetch(u,o);if(!r.ok){let msg='HTTP '+r.status;try{const j=await r.json();if(j&&j.detail)msg=typeof j.detail==='string'?j.detail:JSON.stringify(j.detail);}catch(_){ }throw new Error(msg);}return r.json();}
+function errText(e){return (e&&e.message)?e.message:'请求失败';}
+async function stats(){try{const s=await api('/api/stats');$('#stat').textContent=`${s.users} 用户 · ${s.items} 内容 · ${s.interactions} 交互 · ${s.llm_model}`;}catch(e){$('#stat').textContent='统计加载失败：'+errText(e);}}
+async function login(){
+  const uid=$('#uid').value.trim(),who=$('#who');
+  if(!uid){who.className='muted err';who.textContent='登录失败：请输入用户编号';return;}
+  try{
+    const r=await api('/api/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({user_id:uid})});
+    who.className='muted ok';
+    who.textContent='当前：'+r.name;
+    rec();
+  }catch(e){
+    who.className='muted err';
+    who.textContent='登录失败：'+errText(e);
+  }
+}
+function renderAudit(r){
+  const box=$('#auditBox'),a=r.audit||{};
+  const degraded=a.degraded?'是（已降级为规则判定）':'否';
+  if(r.published&&a.label==='normal'){
+    box.className='audit ok';
+    box.innerHTML=`<span class="tag normal">${a.label}</span> 审核通过 · <b>已发布</b> · 置信度 ${a.confidence} · 证据「${a.evidence||'无'}」 · 降级标记：${degraded}`;
+  }else{
+    box.className='audit bad';
+    box.innerHTML=`<span class="tag ${a.label}">${a.label}</span> 审核拦截：内容未通过审核，已阻止发布 · 标签 ${a.label} · 置信度 ${a.confidence} · 证据「${a.evidence||'无'}」 · 降级标记：${degraded}`;
+  }
+}
+async function publish(){
+  const t=$('#txt').value.trim(),box=$('#auditBox');
+  if(t.length<4){
+    box.className='audit bad';
+    box.textContent=`内容过短：至少需要 4 个字（当前 ${t.length} 字），请补充后再发布。`;
+    return;
+  }
+  try{
+    const r=await api('/api/publish',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text:t})});
+    renderAudit(r);
+    $('#txt').value='';
+    logs();
+  }catch(e){
+    box.className='audit bad';
+    box.textContent='发布失败：'+errText(e);
+  }
+}
+async function rec(){
+  const uid=$('#uid').value.trim(),k=$('#k').value;
+  try{
+    const list=await api(`/api/recommend?user_id=${encodeURIComponent(uid)}&k=${encodeURIComponent(k)}`);
+    $('#recs').innerHTML=list.length?list.map(x=>{const b=x.basis&&x.basis.titles&&x.basis.titles.length?`<div class="m">依据：${x.basis.titles.map((t,i)=>`${t}（相似度 ${x.basis.similarity[i]}）`).join('、')}</div>`:'';return `<div class="card"><div class="t">${x.title}</div><div class="m">${x.category} · 分数 ${x.score}</div><div class="r">${x.reason}${b}</div></div>`}).join(''):'<div class="muted">暂无推荐</div>';
+  }catch(e){
+    $('#recs').innerHTML=`<div class="muted err">推荐加载失败：${errText(e)}</div>`;
+  }
+}
+async function logs(){
+  try{
+    const l=await api('/api/audit?limit=15');
+    $('#logs').innerHTML=l.slice().reverse().map(x=>`<tr><td>${x.text.slice(0,26)}</td><td><span class="tag ${x.label}">${x.label}</span></td><td>${x.confidence}</td><td class="muted">${x.evidence}</td></tr>`).join('')||'<tr><td colspan="4" class="muted">暂无审核记录</td></tr>';
+  }catch(e){
+    $('#logs').innerHTML=`<tr><td colspan="4" class="muted err">审核记录加载失败：${errText(e)}</td></tr>`;
+  }
+}
 stats();logs();setInterval(stats,15000);
 </script>
 </body>
