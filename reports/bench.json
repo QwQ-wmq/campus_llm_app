@@ -1,0 +1,173 @@
+{
+  "timestamp": "2026-12-31 02:05:36",
+  "python": "3.14.4",
+  "http": {
+    "users": [
+      "u0250",
+      "u0251",
+      "u0252",
+      "u0253",
+      "u0254",
+      "u0255",
+      "u0256",
+      "u0257",
+      "u0258",
+      "u0259",
+      "u0260",
+      "u0261",
+      "u0262",
+      "u0263",
+      "u0264",
+      "u0265",
+      "u0266",
+      "u0267",
+      "u0268",
+      "u0320"
+    ],
+    "k": 10,
+    "requests": 40,
+    "cold": {
+      "n": 20,
+      "p50_ms": 1.642,
+      "p95_ms": 2.822,
+      "mean_ms": 1.943,
+      "min_ms": 1.156,
+      "max_ms": 5.819
+    },
+    "hot": {
+      "n": 20,
+      "p50_ms": 1.445,
+      "p95_ms": 2.26,
+      "mean_ms": 1.56,
+      "min_ms": 0.988,
+      "max_ms": 2.987
+    },
+    "cold_raw_ms": [
+      5.819,
+      2.554,
+      2.217,
+      2.664,
+      2.236,
+      2.091,
+      2.124,
+      1.998,
+      1.962,
+      1.488,
+      1.503,
+      1.667,
+      1.618,
+      1.387,
+      1.308,
+      1.435,
+      1.207,
+      1.236,
+      1.183,
+      1.156
+    ],
+    "hot_raw_ms": [
+      2.987,
+      2.026,
+      2.221,
+      2.065,
+      1.806,
+      1.76,
+      1.634,
+      1.661,
+      1.396,
+      1.494,
+      1.64,
+      1.372,
+      1.274,
+      1.228,
+      1.189,
+      1.051,
+      1.077,
+      1.027,
+      1.294,
+      0.988
+    ],
+    "stats_before": {
+      "users": 320,
+      "items": 60,
+      "interactions": 5290,
+      "llm_backend": "mock",
+      "llm_model": "rule-based-mock",
+      "warm_sec": 0.0,
+      "cache_size": 0,
+      "cache_hits": 0,
+      "cache_misses": 0,
+      "cache_hit_rate": 0.0,
+      "avg_recommend_ms": 0.0
+    },
+    "stats_after": {
+      "users": 320,
+      "items": 60,
+      "interactions": 5290,
+      "llm_backend": "mock",
+      "llm_model": "rule-based-mock",
+      "warm_sec": 0.0,
+      "cache_size": 20,
+      "cache_hits": 20,
+      "cache_misses": 20,
+      "cache_hit_rate": 0.5,
+      "avg_recommend_ms": 0.1577
+    }
+  },
+  "stages": {
+    "warm_sec": 0.0006,
+    "warm_sec_module": 0.0,
+    "score_shape": [
+      320,
+      60
+    ],
+    "score_dtype": "float32",
+    "score_nbytes": 76800,
+    "score_matrix_mb": 0.0732,
+    "stage_reps": 50,
+    "full_score_reps": 20,
+    "stages": {
+      "score_slice": {
+        "n": 50,
+        "p50_ms": 0.0,
+        "p95_ms": 0.001,
+        "mean_ms": 0.0,
+        "min_ms": 0.0,
+        "max_ms": 0.002
+      },
+      "score_full": {
+        "n": 20,
+        "p50_ms": 0.257,
+        "p95_ms": 0.356,
+        "mean_ms": 0.28,
+        "min_ms": 0.231,
+        "max_ms": 0.383
+      },
+      "argsort_filter": {
+        "n": 50,
+        "p50_ms": 0.011,
+        "p95_ms": 0.022,
+        "mean_ms": 0.012,
+        "min_ms": 0.01,
+        "max_ms": 0.03
+      },
+      "explain": {
+        "n": 50,
+        "p50_ms": 0.077,
+        "p95_ms": 0.15,
+        "mean_ms": 0.087,
+        "min_ms": 0.07,
+        "max_ms": 0.211
+      },
+      "json_serialize": {
+        "n": 50,
+        "p50_ms": 0.026,
+        "p95_ms": 0.047,
+        "mean_ms": 0.031,
+        "min_ms": 0.023,
+        "max_ms": 0.181
+      }
+    },
+    "cache_entry_bytes": 3493,
+    "user": "u0250"
+  }
+}
