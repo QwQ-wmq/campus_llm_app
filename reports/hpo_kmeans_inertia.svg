@@ -1,0 +1,102 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1020" height="520" viewBox="0 0 1020 520" font-family="Microsoft YaHei, SimHei, Arial, sans-serif">
+<rect x="0" y="0" width="1020" height="520" fill="#ffffff"/>
+<text x="510.0" y="30" text-anchor="middle" font-size="19" font-weight="bold" fill="#222222">K-Means inertia 迭代收敛曲线（k=2/4/8，seed=42）</text>
+<rect x="88" y="64" width="612" height="392" fill="#fafafa" stroke="#888888" stroke-width="1"/>
+<line x1="88" y1="456.00" x2="700" y2="456.00" stroke="#dddddd" stroke-width="1"/>
+<text x="78" y="460.00" text-anchor="end" font-size="12" fill="#333333">170</text>
+<line x1="88" y1="325.33" x2="700" y2="325.33" stroke="#dddddd" stroke-width="1"/>
+<text x="78" y="329.33" text-anchor="end" font-size="12" fill="#333333">190</text>
+<line x1="88" y1="194.67" x2="700" y2="194.67" stroke="#dddddd" stroke-width="1"/>
+<text x="78" y="198.67" text-anchor="end" font-size="12" fill="#333333">210</text>
+<line x1="88" y1="64.00" x2="700" y2="64.00" stroke="#dddddd" stroke-width="1"/>
+<text x="78" y="68.00" text-anchor="end" font-size="12" fill="#333333">230</text>
+<line x1="88.00" y1="456" x2="88.00" y2="461" stroke="#888888" stroke-width="1"/>
+<text x="88.00" y="478" text-anchor="middle" font-size="12" fill="#333333">1</text>
+<line x1="139.00" y1="456" x2="139.00" y2="461" stroke="#888888" stroke-width="1"/>
+<text x="139.00" y="478" text-anchor="middle" font-size="12" fill="#333333">2</text>
+<line x1="190.00" y1="456" x2="190.00" y2="461" stroke="#888888" stroke-width="1"/>
+<text x="190.00" y="478" text-anchor="middle" font-size="12" fill="#333333">3</text>
+<line x1="241.00" y1="456" x2="241.00" y2="461" stroke="#888888" stroke-width="1"/>
+<text x="241.00" y="478" text-anchor="middle" font-size="12" fill="#333333">4</text>
+<line x1="292.00" y1="456" x2="292.00" y2="461" stroke="#888888" stroke-width="1"/>
+<text x="292.00" y="478" text-anchor="middle" font-size="12" fill="#333333">5</text>
+<line x1="343.00" y1="456" x2="343.00" y2="461" stroke="#888888" stroke-width="1"/>
+<text x="343.00" y="478" text-anchor="middle" font-size="12" fill="#333333">6</text>
+<line x1="394.00" y1="456" x2="394.00" y2="461" stroke="#888888" stroke-width="1"/>
+<text x="394.00" y="478" text-anchor="middle" font-size="12" fill="#333333">7</text>
+<line x1="445.00" y1="456" x2="445.00" y2="461" stroke="#888888" stroke-width="1"/>
+<text x="445.00" y="478" text-anchor="middle" font-size="12" fill="#333333">8</text>
+<line x1="496.00" y1="456" x2="496.00" y2="461" stroke="#888888" stroke-width="1"/>
+<text x="496.00" y="478" text-anchor="middle" font-size="12" fill="#333333">9</text>
+<line x1="547.00" y1="456" x2="547.00" y2="461" stroke="#888888" stroke-width="1"/>
+<text x="547.00" y="478" text-anchor="middle" font-size="12" fill="#333333">10</text>
+<line x1="598.00" y1="456" x2="598.00" y2="461" stroke="#888888" stroke-width="1"/>
+<text x="598.00" y="478" text-anchor="middle" font-size="12" fill="#333333">11</text>
+<line x1="649.00" y1="456" x2="649.00" y2="461" stroke="#888888" stroke-width="1"/>
+<text x="649.00" y="478" text-anchor="middle" font-size="12" fill="#333333">12</text>
+<line x1="700.00" y1="456" x2="700.00" y2="461" stroke="#888888" stroke-width="1"/>
+<text x="700.00" y="478" text-anchor="middle" font-size="12" fill="#333333">13</text>
+<text x="394.0" y="504" text-anchor="middle" font-size="14" fill="#222222">迭代轮次（iteration）</text>
+<text x="22" y="260.0" text-anchor="middle" font-size="14" fill="#222222" transform="rotate(-90 22 260.0)">簇内平方和 inertia</text>
+<line x1="88.00" y1="64" x2="88.00" y2="456" stroke="#eeeeee" stroke-width="1"/>
+<line x1="139.00" y1="64" x2="139.00" y2="456" stroke="#eeeeee" stroke-width="1"/>
+<line x1="190.00" y1="64" x2="190.00" y2="456" stroke="#eeeeee" stroke-width="1"/>
+<line x1="241.00" y1="64" x2="241.00" y2="456" stroke="#eeeeee" stroke-width="1"/>
+<line x1="292.00" y1="64" x2="292.00" y2="456" stroke="#eeeeee" stroke-width="1"/>
+<line x1="343.00" y1="64" x2="343.00" y2="456" stroke="#eeeeee" stroke-width="1"/>
+<line x1="394.00" y1="64" x2="394.00" y2="456" stroke="#eeeeee" stroke-width="1"/>
+<line x1="445.00" y1="64" x2="445.00" y2="456" stroke="#eeeeee" stroke-width="1"/>
+<line x1="496.00" y1="64" x2="496.00" y2="456" stroke="#eeeeee" stroke-width="1"/>
+<line x1="547.00" y1="64" x2="547.00" y2="456" stroke="#eeeeee" stroke-width="1"/>
+<line x1="598.00" y1="64" x2="598.00" y2="456" stroke="#eeeeee" stroke-width="1"/>
+<line x1="649.00" y1="64" x2="649.00" y2="456" stroke="#eeeeee" stroke-width="1"/>
+<line x1="700.00" y1="64" x2="700.00" y2="456" stroke="#eeeeee" stroke-width="1"/>
+<polyline fill="none" stroke="#1f77b4" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" points="88.00,123.52 139.00,225.11 190.00,226.48"/>
+<circle cx="88.00" cy="123.52" r="3.2" fill="#1f77b4"/>
+<circle cx="139.00" cy="225.11" r="3.2" fill="#1f77b4"/>
+<circle cx="190.00" cy="226.48" r="3.2" fill="#1f77b4"/>
+<polyline fill="none" stroke="#d62728" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" points="88.00,168.47 139.00,271.89 190.00,283.26 241.00,288.62 292.00,298.87 343.00,317.23 394.00,323.90 445.00,326.12 496.00,327.95 547.00,329.06 598.00,330.04 649.00,330.23"/>
+<circle cx="88.00" cy="168.47" r="3.2" fill="#d62728"/>
+<circle cx="139.00" cy="271.89" r="3.2" fill="#d62728"/>
+<circle cx="190.00" cy="283.26" r="3.2" fill="#d62728"/>
+<circle cx="241.00" cy="288.62" r="3.2" fill="#d62728"/>
+<circle cx="292.00" cy="298.87" r="3.2" fill="#d62728"/>
+<circle cx="343.00" cy="317.23" r="3.2" fill="#d62728"/>
+<circle cx="394.00" cy="323.90" r="3.2" fill="#d62728"/>
+<circle cx="445.00" cy="326.12" r="3.2" fill="#d62728"/>
+<circle cx="496.00" cy="327.95" r="3.2" fill="#d62728"/>
+<circle cx="547.00" cy="329.06" r="3.2" fill="#d62728"/>
+<circle cx="598.00" cy="330.04" r="3.2" fill="#d62728"/>
+<circle cx="649.00" cy="330.23" r="3.2" fill="#d62728"/>
+<polyline fill="none" stroke="#2ca02c" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" points="88.00,293.06 139.00,330.43 190.00,343.37 241.00,354.34 292.00,357.74 343.00,361.14 394.00,363.55 445.00,367.28 496.00,381.00 547.00,401.64 598.00,405.63 649.00,406.22 700.00,406.48"/>
+<circle cx="88.00" cy="293.06" r="3.2" fill="#2ca02c"/>
+<circle cx="139.00" cy="330.43" r="3.2" fill="#2ca02c"/>
+<circle cx="190.00" cy="343.37" r="3.2" fill="#2ca02c"/>
+<circle cx="241.00" cy="354.34" r="3.2" fill="#2ca02c"/>
+<circle cx="292.00" cy="357.74" r="3.2" fill="#2ca02c"/>
+<circle cx="343.00" cy="361.14" r="3.2" fill="#2ca02c"/>
+<circle cx="394.00" cy="363.55" r="3.2" fill="#2ca02c"/>
+<circle cx="445.00" cy="367.28" r="3.2" fill="#2ca02c"/>
+<circle cx="496.00" cy="381.00" r="3.2" fill="#2ca02c"/>
+<circle cx="547.00" cy="401.64" r="3.2" fill="#2ca02c"/>
+<circle cx="598.00" cy="405.63" r="3.2" fill="#2ca02c"/>
+<circle cx="649.00" cy="406.22" r="3.2" fill="#2ca02c"/>
+<circle cx="700.00" cy="406.48" r="3.2" fill="#2ca02c"/>
+<rect x="720" y="76" width="290" height="190" fill="#ffffff" stroke="#cccccc" stroke-width="1"/>
+<text x="730" y="96" font-size="13" font-weight="bold" fill="#222222">图例</text>
+<line x1="730" y1="118" x2="756" y2="118" stroke="#1f77b4" stroke-width="2.5"/>
+<circle cx="743" cy="118" r="3.2" fill="#1f77b4"/>
+<text x="764" y="122" font-size="12" font-weight="bold" fill="#222222">k=2, seed=42</text>
+<text x="764" y="137" font-size="11" fill="#555555">silhouette=0.1432</text>
+<text x="764" y="151" font-size="11" fill="#555555">inertia=205.13, iters=3</text>
+<line x1="730" y1="176" x2="756" y2="176" stroke="#d62728" stroke-width="2.5"/>
+<circle cx="743" cy="176" r="3.2" fill="#d62728"/>
+<text x="764" y="180" font-size="12" font-weight="bold" fill="#222222">k=4, seed=42</text>
+<text x="764" y="195" font-size="11" fill="#555555">silhouette=0.0921</text>
+<text x="764" y="209" font-size="11" fill="#555555">inertia=189.25, iters=12</text>
+<line x1="730" y1="234" x2="756" y2="234" stroke="#2ca02c" stroke-width="2.5"/>
+<circle cx="743" cy="234" r="3.2" fill="#2ca02c"/>
+<text x="764" y="238" font-size="12" font-weight="bold" fill="#222222">k=8, seed=42</text>
+<text x="764" y="253" font-size="11" fill="#555555">silhouette=0.0895</text>
+<text x="764" y="267" font-size="11" fill="#555555">inertia=177.58, iters=13</text>
+</svg>
