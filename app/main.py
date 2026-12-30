@@ -30,7 +30,8 @@ for a, b, w in D.social_edges(DATA["social"], N_U):
 
 app = FastAPI(title="Campus Rec & Moderation")
 app.mount("/static", StaticFiles(directory=os.path.join(BASE, "app", "static")), name="static")
-ENGINE = {"rec": None, "llm": llm_client.LLMClient(), "cache": {}, "audit": []}
+ENGINE = {"rec": None, "llm": llm_client.LLMClient(), "cache": {}, "audit": [],
+          "cache_hits": 0, "cache_misses": 0, "recommend_ms_total": 0.0}
 
 
 @app.on_event("startup")
@@ -88,10 +89,13 @@ def publish(body: dict):
 @app.get("/api/recommend")
 def recommend(user_id: str, k: int = 10):
     """给指定用户返回 Top-K 推荐, 并附可核验的理由。"""
+    t0 = time.perf_counter()
     if user_id not in {u["user_id"] for u in DATA["users"]}:
         raise HTTPException(404, "user not found")
     ck = f"{user_id}:{k}"
     if ck in ENGINE["cache"]:
+        ENGINE["cache_hits"] += 1
+        ENGINE["recommend_ms_total"] += (time.perf_counter() - t0) * 1000.0
         return JSONResponse(ENGINE["cache"][ck])
     i = int(user_id[1:]) - 1
     S = ENGINE["S"]
@@ -118,6 +122,8 @@ def recommend(user_id: str, k: int = 10):
                     "reason": ENGINE["llm"].explain(user_id, it["title"], reason),
                     "basis": basis})
     ENGINE["cache"][ck] = out
+    ENGINE["cache_misses"] += 1
+    ENGINE["recommend_ms_total"] += (time.perf_counter() - t0) * 1000.0
     return JSONResponse(out)
 
 
@@ -128,9 +134,14 @@ def audit(limit: int = 20):
 
 @app.get("/api/stats")
 def stats():
+    hits, misses = ENGINE["cache_hits"], ENGINE["cache_misses"]
+    calls = hits + misses
     return {"users": N_U, "items": N_I, "interactions": len(DATA["inter"]),
             "llm_backend": ENGINE["llm"].backend, "llm_model": ENGINE["llm"].model,
-            "warm_sec": ENGINE.get("warm_sec"), "cache_size": len(ENGINE["cache"])}
+            "warm_sec": ENGINE.get("warm_sec"), "cache_size": len(ENGINE["cache"]),
+            "cache_hits": hits, "cache_misses": misses,
+            "cache_hit_rate": round(hits / calls, 4) if calls else 0.0,
+            "avg_recommend_ms": round(ENGINE["recommend_ms_total"] / calls, 4) if calls else 0.0}
 
 
 if __name__ == "__main__":
