@@ -83,6 +83,13 @@ class SocialMF:
         self.P_ = rng.normal(0, 0.1, (n, self.k))
         self.Q_ = rng.normal(0, 0.1, (m, self.k))
         D = W.sum(axis=1)
+        # 冷启动用户: 训练集 R 中无任何交互且有社交邻居的用户, 其潜在向量只能由社交关系传导
+        cold = (R.sum(axis=1) == 0) & (D > 0)
+        # 初始化: 用社交邻居当前 P 的加权均值初始化冷启动用户(无邻居则保持随机初始化)
+        if cold.any():
+            P_init = self.P_.copy()
+            for i in np.where(cold)[0]:
+                self.P_[i] = (W[i][:, None] * P_init).sum(axis=0) / D[i]
         for _ in range(self.epochs):
             for i in range(n):
                 idx = np.where(R[i] > 0)[0]
@@ -94,6 +101,11 @@ class SocialMF:
                 if D[i] > 0:
                     diff = (W[i][:, None] * (self.P_[i] - self.P_)).sum(axis=0) / D[i]
                     self.P_[i] -= self.lr * self.alpha * 2.0 * diff
+            # 每个 epoch 训练后, 冷启动用户做一次社交邻居加权传播: P_i = sum_j W_ij P_j / D_i
+            if cold.any():
+                P_prev = self.P_.copy()
+                for i in np.where(cold)[0]:
+                    self.P_[i] = (W[i][:, None] * P_prev).sum(axis=0) / D[i]
         return self
 
     def score(self, R):
